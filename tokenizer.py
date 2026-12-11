@@ -18,9 +18,11 @@ list = [
     {"id": 5, "name": "孙七", "role": "system", "content": "系统给机器人的提示词"},
     {"id": 6, "name": "周八", "role": "user", "content": "用户的问题或提示"},
     {"id": 7, "name": "吴九", "role": "user", "content": "用户的问题或提示"},
-    {"id": 8, "name": "郑十", "role": "system", "content": "系统给机器人的提示词"},
+    {"id": 8, "name": "郑十", "role": "user", "content": "用户的问题或提示"},
     {"id": 9, "name": "王十", "role": "user", "content": "用户的问题或提示"},
 ]
+
+
 # index = 3
 # print(list[-index:])
 
@@ -42,6 +44,7 @@ def sliding_window(messages, k):
     # recent_message = conversation[-k:]
 
     return system_messages + conversation
+
 
 # print(sliding_window(list, 2))
 
@@ -86,7 +89,29 @@ def sliding_window_token(messages, max_token):
     # 计算剩余的token数量
     remaining_tokens = max_token - system_token
 
+    # 如果剩余的token数量小于等于0，返回错误
     if remaining_tokens <= 0:
         return ValueError("max_token is too small")
 
-sliding_window_token(list, 10)
+    # 保留消息，直到剩余的token数量不足以容纳下一条消息
+    kept_messages = []
+    used_tokens = 0
+
+    # 遍历其他消息，直到剩余的token数量不足以容纳下一条消息
+    for message in reversed(other):
+        # 计算当前消息的token数量
+        message_tokens = count_tokens(message["content"])
+        # 如果当前消息的token数量超过了剩余的token数量，则停止保留消息
+        if used_tokens + message_tokens > remaining_tokens:
+            break
+        # 否则，保留当前消息，并更新已使用的token数量
+        kept_messages.append(message)
+        used_tokens += message_tokens
+
+        kept_messages.reverse()
+
+    return system_message + kept_messages
+
+
+result = sliding_window_token(list, 25)
+print(result)
